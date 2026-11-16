@@ -13,7 +13,8 @@ export default function StationsScreen({ navigation }) {
   const filtered = useMemo(() => {
     let list = STATIONS;
     if (activeLine !== 'all') list = list.filter(s => s.line === activeLine);
-    if (query) list = list.filter(s => s.name.toLowerCase().includes(query.toLowerCase()));
+    const q = query.trim().toLowerCase();
+    if (q) list = list.filter(s => s.name.toLowerCase().includes(q));
     return list;
   }, [query, activeLine]);
 

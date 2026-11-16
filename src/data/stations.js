@@ -297,5 +297,9 @@ export const getStationsByLine = (line) =>
 export const getStationById = (id) =>
   STATIONS.find(s => s.id === id);
 
-export const searchStations = (query) =>
-  STATIONS.filter(s => s.name.toLowerCase().includes(query.toLowerCase()));
+export const searchStations = (query) => {
+  // Android keyboards often append a trailing space after autocompleting a
+  // word, which would otherwise make "Rajiv " match nothing.
+  const q = (query || '').trim().toLowerCase();
+  return STATIONS.filter(s => s.name.toLowerCase().includes(q));
+};

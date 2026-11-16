@@ -12,7 +12,7 @@ STATIONS.forEach(s => { stationMap[s.id] = s; });
 
 function StationPicker({ visible, onSelect, onClose, title }) {
   const [query, setQuery] = useState('');
-  const results = query.length > 0 ? searchStations(query) : STATIONS.slice(0, 30);
+  const results = query.trim().length > 0 ? searchStations(query) : STATIONS.slice(0, 30);
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
