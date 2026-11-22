@@ -1108,11 +1108,16 @@ function StationsScreen({ onRoute }: { onRoute: (s: any, t: string) => void }) {
   const [line, setLine] = useState('all');
   const [detail, setDetail] = useState<any>(null);
 
-  const data = useMemo(() => STATIONS.filter(s => {
-    const lok = line === 'all' || s.line === line;
-    const qok = !q || s.name.toLowerCase().includes(q.toLowerCase());
-    return lok && qok;
-  }), [q, line]);
+  const data = useMemo(() => {
+    // Android keyboards often append a trailing space after autocompleting a
+    // word, which would otherwise make "Rajiv " match nothing.
+    const query = q.trim().toLowerCase();
+    return STATIONS.filter(s => {
+      const lok = line === 'all' || s.line === line;
+      const qok = !query || s.name.toLowerCase().includes(query);
+      return lok && qok;
+    });
+  }, [q, line]);
 
   return (
     <View style={{ flex: 1, backgroundColor: WHITE }}>
