@@ -108,21 +108,33 @@ export default function MapScreen({ navigation }) {
               if (!activeLines[lineKey]) return null;
               const line = LINES[lineKey];
               const segments = [];
-              for (let i = 0; i < line.stations.length - 1; i++) {
-                const s1 = stationMap[line.stations[i]];
-                const s2 = stationMap[line.stations[i + 1]];
-                if (!s1 || !s2) continue;
-                segments.push(
-                  <Line
-                    key={`${lineKey}-${i}`}
-                    x1={lngToX(s1.lng)} y1={latToY(s1.lat)}
-                    x2={lngToX(s2.lng)} y2={latToY(s2.lat)}
-                    stroke={line.color}
-                    strokeWidth={5}
-                    strokeLinecap="round"
-                  />
+              const addSegments = (ids, keyPrefix) => {
+                for (let i = 0; i < ids.length - 1; i++) {
+                  const s1 = stationMap[ids[i]];
+                  const s2 = stationMap[ids[i + 1]];
+                  if (!s1 || !s2) continue;
+                  segments.push(
+                    <Line
+                      key={`${keyPrefix}-${i}`}
+                      x1={lngToX(s1.lng)} y1={latToY(s1.lat)}
+                      x2={lngToX(s2.lng)} y2={latToY(s2.lat)}
+                      stroke={line.color}
+                      strokeWidth={5}
+                      strokeLinecap="round"
+                    />
+                  );
+                }
+              };
+              addSegments(line.stations, lineKey);
+              // Branches (e.g. Blue Line to Vaishali / Noida Electronic City)
+              // start from the last station of the main line; without this
+              // their tracks were never drawn on the map.
+              (line.branches || []).forEach((branch, b) => {
+                addSegments(
+                  [line.stations[line.stations.length - 1], ...branch],
+                  `${lineKey}-br${b}`
                 );
-              }
+              });
               return <G key={lineKey}>{segments}</G>;
             })}
 
