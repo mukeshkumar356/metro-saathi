@@ -795,8 +795,11 @@ function MapScreen({ onRoute }: { onRoute: (s: any, type: string) => void }) {
 function StationPicker({ visible, onSelect, onClose, title }: any) {
   const [q, setQ] = useState('');
   const data = q ? searchStations(q) : STATIONS.slice(0, 60);
+  // Clear the search box on dismiss too (Cancel / Android back), not only after a
+  // selection; otherwise the picker reopens with the previous, stale query.
+  const close = () => { setQ(''); onClose(); };
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'flex-end' }}>
         <View style={{ backgroundColor: WHITE, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: height * 0.83 }}>
           <View style={{ width: 40, height: 4, backgroundColor: '#E2E8F0', borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 14 }} />
@@ -831,7 +834,7 @@ function StationPicker({ visible, onSelect, onClose, title }: any) {
                 </TouchableOpacity>
               );
             }} />
-          <TouchableOpacity style={{ margin: 16, backgroundColor: BG, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }} onPress={onClose}>
+          <TouchableOpacity style={{ margin: 16, backgroundColor: BG, borderRadius: 12, paddingVertical: 14, alignItems: 'center' }} onPress={close}>
             <Text style={{ color: PRIMARY, fontWeight: '700', fontSize: 15 }}>Cancel</Text>
           </TouchableOpacity>
         </View>
